@@ -2670,4 +2670,8 @@
   <string name="annotations_empty_message">Message shown when the user has no annotations, explaining how to create one. The quoted word should match {{msg-wm|Wikipedia-android-strings-menu_text_select_annotate}}.</string>
   <string name="annotations_export">Content description of the button for exporting all annotations as a file that can be shared with other apps.</string>
   <string name="annotations_delete_content_description">Content description of the button for deleting an annotation from the list of annotations.</string>
+  <string name="notifications_experiment_weekly_most_read_channel_title">Channel title for the most read articles notification</string>
+  <string name="notifications_experiment_weekly_most_read_channel_description">Channel description for the most read articles notification</string>
+  <string name="notifications_experiment_weekly_most_read_notification_title">Title of notification that says which article is trending this week.</string>
+  <string name="notifications_experiment_weekly_most_read_notification_description">Body of notification that says which article is trending this week. %s is the title of the article.</string>
 </resources>

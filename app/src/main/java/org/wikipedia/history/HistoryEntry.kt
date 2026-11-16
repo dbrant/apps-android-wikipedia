@@ -111,5 +111,6 @@ class HistoryEntry(
         const val SOURCE_ANNOTATIONS = 51
         const val SOURCE_FEED_NEW_WITHIN_TOPIC = 51
         const val SOURCE_FEED_READ_ALOUD = 52
+        const val SOURCE_YEAR_IN_REVIEW = 53
     }
 }
