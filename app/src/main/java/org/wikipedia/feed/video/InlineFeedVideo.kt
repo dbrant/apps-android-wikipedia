@@ -1,14 +1,19 @@
 package org.wikipedia.feed.video
 
 import androidx.annotation.OptIn
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,22 +31,31 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -66,6 +80,11 @@ import org.wikipedia.views.imageservice.ImageService
 
 private const val TIME_REMAINING_TICK_MILLIS = 1_000L
 private val overlayColor = Color.Black.copy(alpha = 0.6f)
+private val SEEK_BAR_HEIGHT = 3.dp
+private val SEEK_BAR_SCRUBBING_HEIGHT = 5.dp
+private val SEEK_BAR_THUMB_RADIUS = 7.dp
+// Taller than the bar itself, so that it's easy to grab.
+private val SEEK_BAR_TOUCH_HEIGHT = 20.dp
 
 /**
  * A video that plays in place within a feed, as directed by the feed's [playbackState]: it starts
@@ -97,6 +116,7 @@ fun InlineFeedVideo(
     }
     val playerStatus = rememberPlayerStatus(player)
     val shouldPlay = playbackState.shouldPlay(videoKey)
+    var scrubFraction by remember(player) { mutableStateOf<Float?>(null) }
 
     DisposableEffect(videoKey) {
         onDispose { playbackState.onVideoRemoved(videoKey) }
@@ -192,12 +212,14 @@ fun InlineFeedVideo(
         TimeRemainingBadge(
             player = player,
             fallbackDurationMillis = video.durationMillis,
-            modifier = Modifier.align(Alignment.BottomStart).padding(12.dp)
+            scrubFraction = scrubFraction,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = SEEK_BAR_TOUCH_HEIGHT + 8.dp)
         )
 
+        // Raised above the seek bar's touch area, so the two don't compete for the same touches.
         IconButton(
             onClick = { playbackState.toggleMute() },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).size(48.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = SEEK_BAR_TOUCH_HEIGHT).size(48.dp)
         ) {
             Box(
                 modifier = Modifier.size(32.dp).background(overlayColor, CircleShape),
@@ -214,7 +236,13 @@ fun InlineFeedVideo(
         }
 
         if (player != null && !playerStatus.hasError) {
-            PlaybackProgressBar(player = player, modifier = Modifier.align(Alignment.BottomCenter))
+            PlaybackSeekBar(
+                player = player,
+                scrubFraction = scrubFraction,
+                onScrubFractionChange = { scrubFraction = it },
+                contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_seek),
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }
@@ -248,18 +276,23 @@ private fun BoxScope.ErrorOverlay(wikiSite: WikiSite) {
 
 /**
  * Counts down the time left in the video, as most video feeds do, starting from the duration that
- * the feed already knows of while the player has yet to learn it.
+ * the feed already knows of while the player has yet to learn it. While the user scrubs, it shows
+ * the time the video will resume from instead.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun TimeRemainingBadge(player: Player?, fallbackDurationMillis: Long, modifier: Modifier = Modifier) {
+private fun TimeRemainingBadge(player: Player?, fallbackDurationMillis: Long, scrubFraction: Float?, modifier: Modifier = Modifier) {
     val progressState = rememberProgressStateWithTickInterval(player, TIME_REMAINING_TICK_MILLIS)
     val durationMillis = progressState.durationMs.takeIf { it != C.TIME_UNSET && it > 0 } ?: fallbackDurationMillis
     if (durationMillis <= 0) {
         return
     }
     Text(
-        text = formatPlaybackTime(durationMillis - progressState.currentPositionMs),
+        text = if (scrubFraction != null) {
+            "${formatPlaybackTime((scrubFraction * durationMillis).toLong())} / ${formatPlaybackTime(durationMillis)}"
+        } else {
+            formatPlaybackTime(durationMillis - progressState.currentPositionMs)
+        },
         color = Color.White,
         style = MaterialTheme.typography.labelMedium,
         modifier = modifier
@@ -270,30 +303,84 @@ private fun TimeRemainingBadge(player: Player?, fallbackDurationMillis: Long, mo
 
 /**
  * A thin bar along the bottom of the video, updated once per pixel of progress rather than on every
- * frame, which matters for long videos.
+ * frame, which matters for long videos. Tapping it seeks to that spot, and dragging it sideways
+ * scrubs, seeking once the finger lifts so that dragging doesn't keep the player busy seeking.
+ * A drag that starts out vertical is left to scroll the feed.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun PlaybackProgressBar(player: Player, modifier: Modifier = Modifier) {
-    var widthPx by remember { mutableStateOf(0) }
+private fun PlaybackSeekBar(
+    player: Player,
+    scrubFraction: Float?,
+    onScrubFractionChange: (Float?) -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier
+) {
+    var widthPx by remember { mutableIntStateOf(0) }
     val progressState = rememberProgressStateWithTickCount(player, totalTickCount = widthPx)
     if (progressState.durationMs == C.TIME_UNSET) {
         return
     }
+    val currentOnScrubFractionChange by rememberUpdatedState(onScrubFractionChange)
+    val isScrubbing = scrubFraction != null
+    val fraction = scrubFraction ?: progressState.currentPositionProgress.coerceIn(0f, 1f)
+    val barHeight by animateDpAsState(if (isScrubbing) SEEK_BAR_SCRUBBING_HEIGHT else SEEK_BAR_HEIGHT)
+    val trackColor = Color.White.copy(alpha = 0.3f)
+    val progressColor = WikipediaTheme.colors.progressiveColor
+
+    fun seekToFraction(target: Float) {
+        if (player.duration != C.TIME_UNSET) {
+            player.seekTo((target.coerceIn(0f, 1f) * player.duration).toLong())
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(3.dp)
-            .background(Color.White.copy(alpha = 0.3f))
+            .height(SEEK_BAR_TOUCH_HEIGHT)
             .onSizeChanged { widthPx = it.width }
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(progressState.currentPositionProgress.coerceIn(0f, 1f))
-                .background(WikipediaTheme.colors.progressiveColor)
-        )
-    }
+            .semantics {
+                this.contentDescription = contentDescription
+                progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
+                setProgress { target ->
+                    seekToFraction(target)
+                    true
+                }
+            }
+            .pointerInput(player) {
+                // Consuming the tap keeps it from also pausing or resuming the video.
+                detectTapGestures { offset -> seekToFraction(offset.x / size.width) }
+            }
+            .pointerInput(player) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ ->
+                        change.consume()
+                    } ?: return@awaitEachGesture
+                    var draggedFraction = (drag.position.x / size.width).coerceIn(0f, 1f)
+                    currentOnScrubFractionChange(draggedFraction)
+                    val isDragFinished = horizontalDrag(drag.id) { change ->
+                        change.consume()
+                        draggedFraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                        currentOnScrubFractionChange(draggedFraction)
+                    }
+                    // A drag that was cancelled, rather than lifted, leaves the video where it was.
+                    if (isDragFinished) {
+                        seekToFraction(draggedFraction)
+                    }
+                    currentOnScrubFractionChange(null)
+                }
+            }
+            .drawBehind {
+                val barHeightPx = barHeight.toPx()
+                val top = size.height - barHeightPx
+                drawRect(trackColor, topLeft = Offset(0f, top), size = Size(size.width, barHeightPx))
+                drawRect(progressColor, topLeft = Offset(0f, top), size = Size(size.width * fraction, barHeightPx))
+                if (isScrubbing) {
+                    drawCircle(progressColor, radius = SEEK_BAR_THUMB_RADIUS.toPx(), center = Offset(size.width * fraction, top + barHeightPx / 2))
+                }
+            }
+    )
 }
 
 /** What the overlays need to know of the player, kept up to date from the player's own events. */
