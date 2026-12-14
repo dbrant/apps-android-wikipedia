@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.keepScreenOn
@@ -106,7 +107,11 @@ fun InlineFeedVideo(
             return@LaunchedEffect
         }
         if (shouldPlay) {
-            player.playIfPossible()
+            // A video that failed to load is retried only when the user taps it, and not every
+            // time it scrolls into view, which could keep hitting a server that's turning us away.
+            if (player.playerError == null) {
+                player.playIfPossible()
+            }
         } else {
             player.pause()
         }
@@ -144,7 +149,10 @@ fun InlineFeedVideo(
     ) {
         ContentFrame(
             player = player,
-            modifier = Modifier.fillMaxSize(),
+            // Before API 31, a SurfaceView makes itself visible by clearing everything inside the
+            // current clip, which Compose doesn't limit to the view's bounds the way a ViewGroup
+            // does. Without this clip, it erases the rest of the feed around the video.
+            modifier = Modifier.fillMaxSize().clipToBounds(),
             contentScale = ContentScale.Fit,
             shutter = {
                 FadeInAsyncImage(

@@ -224,6 +224,7 @@ dependencies {
     implementation libs.paging.compose
     implementation libs.lottie.compose
     implementation libs.media3.exoplayer
+    implementation libs.media3.datasource.okhttp
     implementation libs.media3.ui.compose
 
     // Use the OpenGL ES variant of MapLibre, since the default variant requires Vulkan, which is

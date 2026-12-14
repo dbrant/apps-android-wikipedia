@@ -29,15 +29,18 @@ import androidx.media3.common.Player
 import androidx.media3.common.PlayerPool
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
-import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import org.wikipedia.WikipediaApp
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
+import org.wikipedia.dataclient.okhttp.OkHttpConnectionFactory
 import org.wikipedia.settings.Prefs
 import java.io.File
 
@@ -57,6 +60,8 @@ private const val MIN_BUFFER_MILLIS = 5_000
 private const val MAX_BUFFER_MILLIS = 15_000
 private const val BUFFER_FOR_PLAYBACK_MILLIS = 1_000
 private const val BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MILLIS = 2_000
+
+private const val HTTP_TOO_MANY_REQUESTS = 429
 
 private const val CACHE_DIRECTORY = "feed_videos"
 private const val CACHE_MAX_BYTES = 128L * 1024 * 1024
@@ -264,8 +269,7 @@ private fun ExoPlayer.applyMuted(isMuted: Boolean) {
 
 @OptIn(UnstableApi::class)
 private fun buildFeedVideoPlayer(context: Context): ExoPlayer {
-    val upstreamDataSourceFactory = DefaultHttpDataSource.Factory()
-        .setUserAgent(WikipediaApp.instance.userAgent)
+    val upstreamDataSourceFactory = OkHttpDataSource.Factory(OkHttpConnectionFactory.mediaClient)
     val cacheDataSourceFactory = CacheDataSource.Factory()
         .setCache(FeedVideoCache.get(context))
         .setUpstreamDataSourceFactory(upstreamDataSourceFactory)
@@ -278,10 +282,25 @@ private fun buildFeedVideoPlayer(context: Context): ExoPlayer {
     val renderersFactory = DefaultRenderersFactory(context)
         .setEnableDecoderFallback(true)
     return ExoPlayer.Builder(context, renderersFactory)
-        .setMediaSourceFactory(DefaultMediaSourceFactory(cacheDataSourceFactory))
+        .setMediaSourceFactory(DefaultMediaSourceFactory(cacheDataSourceFactory).setLoadErrorHandlingPolicy(FeedVideoLoadErrorHandlingPolicy()))
         .setLoadControl(loadControl)
         .build()
         .apply { repeatMode = Player.REPEAT_MODE_ONE }
+}
+
+/**
+ * Gives up at once when the server says there have been too many requests, since retrying right
+ * away only adds to them. The video shows its error, from which the user can try again.
+ */
+@OptIn(UnstableApi::class)
+private class FeedVideoLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy() {
+    override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+        val exception = loadErrorInfo.exception
+        if (exception is HttpDataSource.InvalidResponseCodeException && exception.responseCode == HTTP_TOO_MANY_REQUESTS) {
+            return C.TIME_UNSET
+        }
+        return super.getRetryDelayMsFor(loadErrorInfo)
+    }
 }
 
 /**

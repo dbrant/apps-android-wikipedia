@@ -21,6 +21,23 @@ object OkHttpConnectionFactory {
     private val NET_CACHE = Cache(File(WikipediaApp.instance.cacheDir, CACHE_DIR_NAME), NET_CACHE_SIZE)
     val client = createClient()
 
+    /**
+     * A client for streaming media, such as videos played by ExoPlayer. It shares the connections
+     * and common headers of [client], but leaves out what doesn't suit large, partial downloads:
+     * the disk cache, which a single video would flush; turning HTTP errors into exceptions, since
+     * the player handles response codes itself; and logging of bodies, which reads each response
+     * in full before passing it on.
+     */
+    val mediaClient: OkHttpClient by lazy {
+        client.newBuilder()
+            .cache(null)
+            .apply {
+                interceptors().removeAll { it is UnsuccessfulResponseInterceptor || it is HttpLoggingInterceptor }
+                addInterceptor(HttpLoggingInterceptor().setLevel(minOf(Prefs.retrofitLogLevel, HttpLoggingInterceptor.Level.HEADERS)))
+            }
+            .build()
+    }
+
     private fun createClient(): OkHttpClient {
         val builder = OkHttpClient.Builder()
                 .cookieJar(SharedPreferenceCookieManager.instance)
