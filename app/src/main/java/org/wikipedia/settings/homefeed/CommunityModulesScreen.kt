@@ -43,6 +43,10 @@ enum class CommunityModuleType(
     FEATURED_IMAGE(
         title = R.string.view_featured_image_card_title,
         subtitle = R.string.explore_feed_potd_subtitle
+    ),
+    FEATURED_VIDEO(
+        title = R.string.view_featured_video_card_title,
+        subtitle = R.string.explore_feed_motd_subtitle
     );
 
     fun toEntry() = ToggleSettingItem(title, subtitle, name)

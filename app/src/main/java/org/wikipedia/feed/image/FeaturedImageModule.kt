@@ -164,50 +164,12 @@ fun FeaturedImageModule(
                             )
                         )
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_user_avatar),
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp).padding(2.dp)
-                        )
-                        HtmlText(
-                            modifier = Modifier.weight(1f).padding(start = 4.dp),
-                            text = "${featuredImage.artist?.html.orEmpty()} - ${featuredImage.credit?.html.orEmpty()}",
-                            color = Color.White,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            linkStyle = TextLinkStyles(
-                                style = SpanStyle(
-                                    color = Color.White,
-                                    textDecoration = TextDecoration.Underline
-                                )
-                            )
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.padding(top = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            painter = painterResource(featuredImage.license?.licenseIcon() ?: R.drawable.ic_info_outline_black_24dp),
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        HtmlText(
-                            modifier = Modifier.weight(1f).padding(start = 4.dp),
-                            text = "<a href=\"${featuredImage.license?.licenseUrl.orEmpty()}\">${featuredImage.license?.licenseName.orEmpty()}</a>",
-                            color = Color.White,
-                            style = MaterialTheme.typography.bodySmall,
-                            linkStyle = TextLinkStyles(
-                                style = SpanStyle(
-                                    color = Color.White,
-                                    textDecoration = TextDecoration.Underline
-                                )
-                            )
-                        )
-                    }
+                    CommonsAttribution(
+                        artist = featuredImage.artist?.html.orEmpty(),
+                        credit = featuredImage.credit?.html.orEmpty(),
+                        license = featuredImage.license,
+                        color = Color.White
+                    )
                 }
             }
         }

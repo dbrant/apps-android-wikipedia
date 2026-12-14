@@ -2927,4 +2927,11 @@
     <string name="notifications_experiment_weekly_most_read_channel_description">Notifications for the weekly most read articles</string>
     <string name="notifications_experiment_weekly_most_read_notification_title">Trending this week 📈</string>
     <string name="notifications_experiment_weekly_most_read_notification_description">No. 1 %s. Find out what else everyone\'s reading about.</string>
+    <string name="view_featured_video_card_title">Media of the day</string>
+    <string name="explore_feed_motd_subtitle">Daily videos on Wikimedia Commons, selected by volunteer contributors</string>
+    <string name="feed_video_play">Play video</string>
+    <string name="feed_video_pause">Pause video</string>
+    <string name="feed_video_mute">Mute</string>
+    <string name="feed_video_unmute">Unmute</string>
+    <string name="feed_video_retry">Retry</string>
 </resources>

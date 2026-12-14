@@ -52,6 +52,7 @@ import org.wikipedia.feed.model.DidYouKnowCard
 import org.wikipedia.feed.model.DiscoverCard
 import org.wikipedia.feed.model.FeaturedArticleCard
 import org.wikipedia.feed.model.FeaturedImageCard
+import org.wikipedia.feed.model.FeaturedVideoCard
 import org.wikipedia.feed.model.ForYouCard
 import org.wikipedia.feed.model.GamesModulePromptCard
 import org.wikipedia.feed.model.NewsCard
@@ -66,6 +67,7 @@ import org.wikipedia.feed.personalization.homepreference.HomePreferenceType
 import org.wikipedia.feed.personalization.interest.InterestSelectionRepository
 import org.wikipedia.feed.readaloud.ReadAloudArticlesRepository
 import org.wikipedia.feed.readaloud.ReadAloudLeadSectionABTest
+import org.wikipedia.feed.video.FeaturedVideoRepository
 import org.wikipedia.feed.wikigames.WikiGame
 import org.wikipedia.games.WikiGames
 import org.wikipedia.games.db.DailyGameHistory
@@ -546,6 +548,9 @@ class HomeViewModel : ViewModel() {
                 }
                 content.potd?.let {
                     add(FeaturedImageCard(it, age, wikiSite.value))
+                }
+                FeaturedVideoRepository.getMediaOfTheDay(date)?.let {
+                    add(FeaturedVideoCard(it, age, wikiSite.value))
                 }
             }.toMutableList()
             if (cardsForDay.isNotEmpty()) {

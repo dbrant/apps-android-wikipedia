@@ -1,0 +1,341 @@
+package org.wikipedia.feed.video
+
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.listen
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.lifecycle.rememberPooledPlayer
+import androidx.media3.ui.compose.state.rememberProgressStateWithTickCount
+import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
+import org.wikipedia.R
+import org.wikipedia.compose.components.FadeInAsyncImage
+import org.wikipedia.compose.theme.BaseTheme
+import org.wikipedia.compose.theme.WikipediaTheme
+import org.wikipedia.dataclient.WikiSite
+import org.wikipedia.extensions.getString
+import org.wikipedia.feed.readaloud.formatPlaybackTime
+import org.wikipedia.theme.Theme
+import org.wikipedia.views.imageservice.ImageService
+
+private const val TIME_REMAINING_TICK_MILLIS = 1_000L
+private val overlayColor = Color.Black.copy(alpha = 0.6f)
+
+/**
+ * A video that plays in place within a feed, as directed by the feed's [playbackState]: it starts
+ * on its own, muted, once it's the video most in view, and pauses once it scrolls away. Tapping it
+ * pauses or resumes it. Until the first frame of the video is ready, its thumbnail stands in.
+ *
+ * @param videoKey Identifies this video among all the videos in the feed, and so must be unique
+ *   within the feed even if the same video appears in it more than once.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+fun InlineFeedVideo(
+    video: FeedVideo,
+    videoKey: String,
+    playbackState: FeedVideoPlaybackState,
+    wikiSite: WikiSite,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null
+) {
+    val context = LocalContext.current
+    val mediaItem = remember(video.videoUrl) { MediaItem.fromUri(video.videoUrl) }
+    val player = playbackState.playerPool?.let { pool ->
+        rememberPooledPlayer(
+            mediaItem = mediaItem,
+            playerPool = pool,
+            playerSetup = { playbackState.attachPlayer(videoKey, it, mediaItem) },
+            playerTeardown = { playbackState.detachPlayer(videoKey, it) }
+        )
+    }
+    val playerStatus = rememberPlayerStatus(player)
+    val shouldPlay = playbackState.shouldPlay(videoKey)
+
+    DisposableEffect(videoKey) {
+        onDispose { playbackState.onVideoRemoved(videoKey) }
+    }
+
+    LaunchedEffect(player, shouldPlay) {
+        if (player == null) {
+            return@LaunchedEffect
+        }
+        if (shouldPlay) {
+            player.playIfPossible()
+        } else {
+            player.pause()
+        }
+    }
+
+    // Waiting on the player itself, or on the video to buffer, as opposed to paused.
+    val isLoading = shouldPlay && !playerStatus.hasError &&
+            (player == null || (playerStatus.playWhenReady && !playerStatus.isPlaying))
+    val showPlayButton = !playerStatus.hasError && !isLoading && !playerStatus.isPlaying
+
+    val clickLabel = context.getString(wikiSite.languageCode, when {
+        playerStatus.hasError -> R.string.feed_video_retry
+        playerStatus.isPlaying || isLoading -> R.string.feed_video_pause
+        else -> R.string.feed_video_play
+    })
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(video.aspectRatio)
+            .background(Color.Black)
+            .reportFeedVideoVisibility(playbackState, videoKey)
+            .then(if (playerStatus.isPlaying && !playbackState.isMuted) Modifier.keepScreenOn() else Modifier)
+            .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
+            .clickable(onClickLabel = clickLabel, role = Role.Button) {
+                if (playerStatus.isPlaying || isLoading) {
+                    playbackState.pause(videoKey)
+                } else {
+                    playbackState.play(videoKey)
+                    // Also resumes a video that the player paused by itself, such as when another
+                    // app took audio focus, in which case shouldPlay was true all along.
+                    player?.playIfPossible()
+                }
+            }
+    ) {
+        ContentFrame(
+            player = player,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
+            shutter = {
+                FadeInAsyncImage(
+                    model = ImageService.getRequest(context, url = video.thumbnailUrl),
+                    placeholder = ColorPainter(Color.Black),
+                    error = ColorPainter(Color.Black),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        )
+
+        when {
+            playerStatus.hasError -> ErrorOverlay(wikiSite)
+            isLoading -> CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center).size(40.dp),
+                color = Color.White,
+                trackColor = Color.White.copy(alpha = 0.3f)
+            )
+            showPlayButton -> Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(56.dp)
+                    .background(overlayColor, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_play_arrow_black_24dp),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        }
+
+        TimeRemainingBadge(
+            player = player,
+            fallbackDurationMillis = video.durationMillis,
+            modifier = Modifier.align(Alignment.BottomStart).padding(12.dp)
+        )
+
+        IconButton(
+            onClick = { playbackState.toggleMute() },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).size(48.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(32.dp).background(overlayColor, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(if (playbackState.isMuted) R.drawable.volume_off_24dp else R.drawable.volume_up_24dp),
+                    contentDescription = context.getString(wikiSite.languageCode,
+                        if (playbackState.isMuted) R.string.feed_video_unmute else R.string.feed_video_mute),
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        if (player != null && !playerStatus.hasError) {
+            PlaybackProgressBar(player = player, modifier = Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.ErrorOverlay(wikiSite: WikiSite) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .matchParentSize()
+            .background(overlayColor)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_replay_black_24dp),
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(32.dp)
+        )
+        Text(
+            modifier = Modifier.padding(top = 8.dp),
+            text = context.getString(wikiSite.languageCode, R.string.gallery_error_video_failed),
+            color = Color.White,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/**
+ * Counts down the time left in the video, as most video feeds do, starting from the duration that
+ * the feed already knows of while the player has yet to learn it.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+private fun TimeRemainingBadge(player: Player?, fallbackDurationMillis: Long, modifier: Modifier = Modifier) {
+    val progressState = rememberProgressStateWithTickInterval(player, TIME_REMAINING_TICK_MILLIS)
+    val durationMillis = progressState.durationMs.takeIf { it != C.TIME_UNSET && it > 0 } ?: fallbackDurationMillis
+    if (durationMillis <= 0) {
+        return
+    }
+    Text(
+        text = formatPlaybackTime(durationMillis - progressState.currentPositionMs),
+        color = Color.White,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = modifier
+            .background(overlayColor, RoundedCornerShape(4.dp))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    )
+}
+
+/**
+ * A thin bar along the bottom of the video, updated once per pixel of progress rather than on every
+ * frame, which matters for long videos.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+private fun PlaybackProgressBar(player: Player, modifier: Modifier = Modifier) {
+    var widthPx by remember { mutableStateOf(0) }
+    val progressState = rememberProgressStateWithTickCount(player, totalTickCount = widthPx)
+    if (progressState.durationMs == C.TIME_UNSET) {
+        return
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(3.dp)
+            .background(Color.White.copy(alpha = 0.3f))
+            .onSizeChanged { widthPx = it.width }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(progressState.currentPositionProgress.coerceIn(0f, 1f))
+                .background(WikipediaTheme.colors.progressiveColor)
+        )
+    }
+}
+
+/** What the overlays need to know of the player, kept up to date from the player's own events. */
+@Stable
+private class PlayerStatus {
+    var isPlaying by mutableStateOf(false)
+    var playWhenReady by mutableStateOf(false)
+    var hasError by mutableStateOf(false)
+
+    fun update(player: Player) {
+        isPlaying = player.isPlaying
+        playWhenReady = player.playWhenReady
+        hasError = player.playerError != null
+    }
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun rememberPlayerStatus(player: Player?): PlayerStatus {
+    val status = remember(player) { PlayerStatus().apply { player?.let { update(it) } } }
+    LaunchedEffect(player) {
+        player?.listen { status.update(this) }
+    }
+    return status
+}
+
+/** Starts playback, first preparing the player if it was never prepared or if it failed. */
+private fun Player.playIfPossible() {
+    if (playbackState == Player.STATE_IDLE) {
+        prepare()
+    }
+    play()
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun InlineFeedVideoPreview() {
+    BaseTheme(currentTheme = Theme.LIGHT) {
+        InlineFeedVideo(
+            video = FeedVideo(
+                fileTitle = "File:Example.webm",
+                videoUrl = "",
+                thumbnailUrl = "",
+                width = 1920,
+                height = 1080,
+                durationMillis = 95_000
+            ),
+            videoKey = "preview",
+            playbackState = rememberFeedVideoPlaybackState(),
+            wikiSite = WikiSite.preview()
+        )
+    }
+}

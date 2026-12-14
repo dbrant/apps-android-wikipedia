@@ -32,12 +32,16 @@ import org.wikipedia.feed.model.DidYouKnowCard
 import org.wikipedia.feed.model.EmptyCommunityCard
 import org.wikipedia.feed.model.FeaturedArticleCard
 import org.wikipedia.feed.model.FeaturedImageCard
+import org.wikipedia.feed.model.FeaturedVideoCard
 import org.wikipedia.feed.model.NewsCard
 import org.wikipedia.feed.model.OnThisDayCard
 import org.wikipedia.feed.model.TopReadCard
 import org.wikipedia.feed.news.NewsModule
 import org.wikipedia.feed.onthisday.OnThisDayModule
 import org.wikipedia.feed.topread.TopReadModule
+import org.wikipedia.feed.video.FeaturedVideoModule
+import org.wikipedia.feed.video.feedVideoViewport
+import org.wikipedia.feed.video.rememberFeedVideoPlaybackState
 import org.wikipedia.history.HistoryEntry
 import org.wikipedia.util.L10nUtil
 import java.time.LocalDate
@@ -51,6 +55,8 @@ fun CommunityContentTab(
     savedInReadingListTitles: Set<String> = emptySet(),
     onAction: (HomeAction) -> Unit = {}
 ) {
+    val videoPlaybackState = rememberFeedVideoPlaybackState()
+
     when {
         state.isInitialLoading -> {
             LoadingIndicator(modifier = modifier.fillMaxHeight())
@@ -79,7 +85,9 @@ fun CommunityContentTab(
             val layoutDirection = if (L10nUtil.isLangRTL(wikiSite.languageCode)) LayoutDirection.Rtl else LayoutDirection.Ltr
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 LazyColumn(
-                    modifier = modifier.fillMaxSize(),
+                    modifier = modifier
+                        .fillMaxSize()
+                        .feedVideoViewport(videoPlaybackState),
                     contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp)
                 ) {
                     item {
@@ -240,6 +248,20 @@ fun CommunityContentTab(
                                     )
                                 }
                             }
+                            is FeaturedVideoCard -> {
+                                item(key = "motd-${card.age}") {
+                                    FeaturedVideoModule(
+                                        wikiSite = wikiSite,
+                                        card = card,
+                                        playbackState = videoPlaybackState,
+                                        onHideCardClick = { onAction(HomeAction.HideCommunityCard(card)) },
+                                        onHideModuleClick = {
+                                            onAction(HomeAction.HideModule(card.moduleKey()))
+                                        },
+                                        onCardImpression = { onAction(HomeAction.CardImpression(card, cardIndex)) }
+                                    )
+                                }
+                            }
                             is DidYouKnowCard -> {
                                 item(key = "dyk-${card.date}") {
                                     DidYouKnowModule(
@@ -270,7 +292,6 @@ fun CommunityContentTab(
                             }
                             else -> {
                                 // TODO: Today's Featured Picture
-                                // TODO: Media of the day (Commons)
                             }
                         }
                         lastCardWasDayHeader = card is DayHeaderCard
