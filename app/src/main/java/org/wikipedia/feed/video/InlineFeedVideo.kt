@@ -228,15 +228,29 @@ fun InlineFeedVideo(
             }
         }
 
-        TimeRemainingBadge(
-            player = player,
-            fallbackDurationMillis = video.durationMillis,
-            scrubFraction = scrubFraction,
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 16.dp)
-        )
-
-        // Raised above the seek bar's touch area, so that they don't compete for the same touches.
-        Row(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 4.dp)) {
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TimeRemainingBadge(
+                player = player,
+                fallbackDurationMillis = video.durationMillis,
+                scrubFraction = scrubFraction
+            )
+            // Holds the seek bar's place even while there's no seek bar, keeping the buttons at the end.
+            Box(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                if (player != null && !playerStatus.hasError) {
+                    PlaybackSeekBar(
+                        player = player,
+                        scrubFraction = scrubFraction,
+                        onScrubFractionChange = { scrubFraction = it },
+                        contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_seek)
+                    )
+                }
+            }
             OverlayIconButton(
                 iconRes = R.drawable.ic_baseline_fullscreen_24,
                 contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_fullscreen),
@@ -251,16 +265,6 @@ fun InlineFeedVideo(
                 contentDescription = context.getString(wikiSite.languageCode,
                     if (playbackState.isMuted) R.string.feed_video_unmute else R.string.feed_video_mute),
                 onClick = { playbackState.toggleMute() }
-            )
-        }
-
-        if (player != null && !playerStatus.hasError) {
-            PlaybackSeekBar(
-                player = player,
-                scrubFraction = scrubFraction,
-                onScrubFractionChange = { scrubFraction = it },
-                contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_seek),
-                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
     }
@@ -338,7 +342,7 @@ private fun TimeRemainingBadge(player: Player?, fallbackDurationMillis: Long, sc
 }
 
 /**
- * A thin bar along the bottom of the video, updated once per pixel of progress rather than on every
+ * A thin bar of the video's progress, updated once per pixel of progress rather than on every
  * frame, which matters for long videos. Tapping it seeks to that spot, and dragging it sideways
  * scrubs, seeking once the finger lifts so that dragging doesn't keep the player busy seeking.
  * A drag that starts out vertical is left to scroll the feed.
@@ -409,7 +413,7 @@ private fun PlaybackSeekBar(
             }
             .drawBehind {
                 val barHeightPx = barHeight.toPx()
-                val top = size.height - barHeightPx
+                val top = (size.height - barHeightPx) / 2
                 drawRect(trackColor, topLeft = Offset(0f, top), size = Size(size.width, barHeightPx))
                 drawRect(progressColor, topLeft = Offset(0f, top), size = Size(size.width * fraction, barHeightPx))
                 if (isScrubbing) {
