@@ -22,13 +22,39 @@ class GalleryViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     val revision = savedStateHandle[GalleryActivity.EXTRA_REVISION] as Long?
     var initialFilename = savedStateHandle.get<String>(GalleryActivity.EXTRA_FILENAME)
 
+    /** Where to pick up a video that another screen was playing and handed over to the gallery. */
+    val handedOverVideoPositionMillis = savedStateHandle.get<Long>(GalleryActivity.EXTRA_VIDEO_POSITION)
+    private var hasResumedHandedOverVideo = false
+
     private val _uiState = MutableStateFlow(Resource<MediaList>())
     val uiState = _uiState.asStateFlow()
 
     private val _descriptionState = MutableStateFlow(Resource<Pair<Boolean, Entities.Entity?>>())
     val descriptionState = _descriptionState.asStateFlow()
 
+    /**
+     * Gives the position at which to resume a handed-over video the first time it's asked for, and
+     * null after that, so that the video doesn't jump back there when its view is recreated.
+     */
+    fun takeHandedOverVideoPosition(): Long? {
+        if (hasResumedHandedOverVideo) {
+            return null
+        }
+        hasResumedHandedOverVideo = true
+        return handedOverVideoPositionMillis
+    }
+
     fun fetchGalleryItems() {
+        if (pageTitle == null) {
+            // A file shown on its own, outside of any article, such as a video from the feed. Its
+            // type must be right, since only video items get a list of transcodes to play from,
+            // and the original file is what Wikimedia rate-limits.
+            val item = initialFilename?.let {
+                MediaListItem(title = it, type = if (handedOverVideoPositionMillis != null) "video" else "image", showInGallery = true)
+            }
+            _uiState.value = Resource.Success(MediaList(listOfNotNull(item)))
+            return
+        }
         _uiState.value = Resource.Loading()
         viewModelScope.launch(CoroutineExceptionHandler { _, throwable ->
             _uiState.value = Resource.Error(throwable)

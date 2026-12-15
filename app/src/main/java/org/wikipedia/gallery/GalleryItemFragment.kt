@@ -3,6 +3,7 @@ package org.wikipedia.gallery
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -62,6 +63,12 @@ class GalleryItemFragment : Fragment(), MenuProvider {
     val imageTitle get() = viewModel.imageTitle
     val mediaPage get() = viewModel.mediaPage
     val mediaInfo get() = viewModel.mediaPage?.imageInfo()
+
+    /** How far the video has played, or null if it isn't a video, or hasn't started playing. */
+    val videoPositionMillis: Long? get() = _binding?.videoView?.takeIf { it.isVisible && it.duration > 0 }?.currentPosition?.toLong()
+
+    // Where to start the video once it's ready, when it was handed over from another screen.
+    private var videoStartPositionMillis = 0L
 
     private val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
         if (isGranted) {
@@ -212,8 +219,16 @@ class GalleryItemFragment : Fragment(), MenuProvider {
             }
             onLoading(true)
             binding.videoView.setMediaController(mediaController)
-            binding.videoView.setOnPreparedListener {
+            binding.videoView.setOnPreparedListener { mediaPlayer ->
                 onLoading(false)
+                if (videoStartPositionMillis > 0) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        mediaPlayer.seekTo(videoStartPositionMillis, MediaPlayer.SEEK_CLOSEST)
+                    } else {
+                        binding.videoView.seekTo(videoStartPositionMillis.toInt())
+                    }
+                    videoStartPositionMillis = 0
+                }
                 // ...update the parent activity, which will trigger us to start playing!
                 (requireActivity() as GalleryActivity).fetchGalleryDescription(this@GalleryItemFragment)
                 // hide the video thumbnail, since we're about to start playback
@@ -249,6 +264,10 @@ class GalleryItemFragment : Fragment(), MenuProvider {
             ViewUtil.loadImage(binding.videoThumbnail, mediaInfo!!.thumbUrl, force = true, listener = GalleryItemImageLoadListener(binding.videoThumbnail))
         }
         binding.videoThumbnail.setOnClickListener(videoThumbnailClickListener)
+        activityViewModel.takeHandedOverVideoPosition()?.let {
+            videoStartPositionMillis = it
+            videoThumbnailClickListener.onClick(binding.videoThumbnail)
+        }
     }
 
     private fun loadImage(url: String) {

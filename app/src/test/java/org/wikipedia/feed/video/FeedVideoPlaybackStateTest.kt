@@ -29,6 +29,15 @@ class FeedVideoPlaybackStateTest {
     }
 
     @Test
+    fun testSeekWithoutPlayerIsRememberedForEachVideo() {
+        assertEquals(0L, state.positionOf(FIRST))
+
+        state.seekTo(FIRST, 42_000L)
+        assertEquals(42_000L, state.positionOf(FIRST))
+        assertEquals(0L, state.positionOf(SECOND))
+    }
+
+    @Test
     fun testActiveVideoKeepsPlayingUntilMostlyOutOfView() {
         showFully(FIRST)
         state.onVisibilityChanged(FIRST, isVisibleEnoughToStart = false)

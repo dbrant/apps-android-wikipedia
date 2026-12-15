@@ -3,11 +3,10 @@ package org.wikipedia.gallery
 import kotlinx.serialization.Serializable
 
 @Serializable
-class MediaList {
+class MediaList(private val items: List<MediaListItem>? = null) {
 
     private val revision: String? = null
     private val tid: String? = null
-    private val items: List<MediaListItem>? = null
 
     fun getItems(vararg types: String): MutableList<MediaListItem> {
         val list = mutableListOf<MediaListItem>()

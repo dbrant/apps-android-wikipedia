@@ -2935,4 +2935,5 @@
     <string name="feed_video_unmute">Unmute</string>
     <string name="feed_video_retry">Retry</string>
     <string name="feed_video_seek">Playback position</string>
+    <string name="feed_video_fullscreen">Full screen</string>
 </resources>

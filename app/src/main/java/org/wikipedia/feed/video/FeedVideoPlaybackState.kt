@@ -123,6 +123,20 @@ class FeedVideoPlaybackState internal constructor(isMuted: Boolean = true) {
         videosPausedByUser += videoKey
     }
 
+    /** Where the video is, or was when it last had a player. */
+    fun positionOf(videoKey: String): Long {
+        return attachedPlayers[videoKey]?.currentPosition ?: savedPositions[videoKey] ?: 0L
+    }
+
+    /**
+     * Moves the video to a point that it reached elsewhere, such as in a full-screen player, whether
+     * or not it has a player at the moment.
+     */
+    fun seekTo(videoKey: String, positionMillis: Long) {
+        savedPositions[videoKey] = positionMillis
+        attachedPlayers[videoKey]?.seekTo(positionMillis)
+    }
+
     fun toggleMute() {
         isMuted = !isMuted
         attachedPlayers.values.forEach { it.applyMuted(isMuted) }

@@ -1,5 +1,9 @@
 package org.wikipedia.feed.video
 
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -13,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,6 +80,7 @@ import org.wikipedia.compose.theme.WikipediaTheme
 import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.extensions.getString
 import org.wikipedia.feed.readaloud.formatPlaybackTime
+import org.wikipedia.gallery.GalleryActivity
 import org.wikipedia.theme.Theme
 import org.wikipedia.views.imageservice.ImageService
 
@@ -89,7 +95,9 @@ private val SEEK_BAR_TOUCH_HEIGHT = 20.dp
 /**
  * A video that plays in place within a feed, as directed by the feed's [playbackState]: it starts
  * on its own, muted, once it's the video most in view, and pauses once it scrolls away. Tapping it
- * pauses or resumes it. Until the first frame of the video is ready, its thumbnail stands in.
+ * pauses or resumes it, and its full-screen button hands it over to the gallery, which plays it on
+ * from the same point and hands it back the same way. Until the first frame of the video is ready,
+ * its thumbnail stands in.
  *
  * @param videoKey Identifies this video among all the videos in the feed, and so must be unique
  *   within the feed even if the same video appears in it more than once.
@@ -117,6 +125,16 @@ fun InlineFeedVideo(
     val playerStatus = rememberPlayerStatus(player)
     val shouldPlay = playbackState.shouldPlay(videoKey)
     var scrubFraction by remember(player) { mutableStateOf<Float?>(null) }
+
+    // The gallery takes over playback in full screen, and hands the video back where it left off.
+    val fullscreenLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        when (result.resultCode) {
+            Activity.RESULT_OK -> result.data?.getLongExtra(GalleryActivity.EXTRA_VIDEO_POSITION, -1L)
+                ?.takeIf { it >= 0 }
+                ?.let { playbackState.seekTo(videoKey, it) }
+            GalleryActivity.ACTIVITY_RESULT_PAGE_SELECTED -> result.data?.let { context.startActivity(it) }
+        }
+    }
 
     DisposableEffect(videoKey) {
         onDispose { playbackState.onVideoRemoved(videoKey) }
@@ -216,23 +234,23 @@ fun InlineFeedVideo(
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = SEEK_BAR_TOUCH_HEIGHT + 8.dp)
         )
 
-        // Raised above the seek bar's touch area, so the two don't compete for the same touches.
-        IconButton(
-            onClick = { playbackState.toggleMute() },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = SEEK_BAR_TOUCH_HEIGHT).size(48.dp)
-        ) {
-            Box(
-                modifier = Modifier.size(32.dp).background(overlayColor, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(if (playbackState.isMuted) R.drawable.volume_off_24dp else R.drawable.volume_up_24dp),
-                    contentDescription = context.getString(wikiSite.languageCode,
-                        if (playbackState.isMuted) R.string.feed_video_unmute else R.string.feed_video_mute),
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+        // Raised above the seek bar's touch area, so that they don't compete for the same touches.
+        Row(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = SEEK_BAR_TOUCH_HEIGHT)) {
+            OverlayIconButton(
+                iconRes = R.drawable.ic_baseline_fullscreen_24,
+                contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_fullscreen),
+                onClick = {
+                    val positionMillis = playbackState.positionOf(videoKey)
+                    player?.pause()
+                    fullscreenLauncher.launch(GalleryActivity.newIntentForVideo(context, video.fileTitle, wikiSite, positionMillis))
+                }
+            )
+            OverlayIconButton(
+                iconRes = if (playbackState.isMuted) R.drawable.volume_off_24dp else R.drawable.volume_up_24dp,
+                contentDescription = context.getString(wikiSite.languageCode,
+                    if (playbackState.isMuted) R.string.feed_video_unmute else R.string.feed_video_mute),
+                onClick = { playbackState.toggleMute() }
+            )
         }
 
         if (player != null && !playerStatus.hasError) {
@@ -242,6 +260,23 @@ fun InlineFeedVideo(
                 onScrubFractionChange = { scrubFraction = it },
                 contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_seek),
                 modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
+    }
+}
+
+@Composable
+private fun OverlayIconButton(@DrawableRes iconRes: Int, contentDescription: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        Box(
+            modifier = Modifier.size(32.dp).background(overlayColor, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = contentDescription,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp)
             )
         }
     }

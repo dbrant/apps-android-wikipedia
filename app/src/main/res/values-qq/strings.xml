@@ -2666,4 +2666,5 @@
   <string name="feed_video_unmute">Accessibility label for a button that turns on the sound of a video in the Home feed.</string>
   <string name="feed_video_retry">Accessibility label for tapping a video in the Home feed that failed to load, to try loading it again.</string>
   <string name="feed_video_seek">Accessibility label for the bar along the bottom of a video in the Home feed, which shows how far the video has played and can be dragged to move to another point in the video.</string>
+  <string name="feed_video_fullscreen">Accessibility label for a button that continues playing a video from the Home feed in full screen.</string>
 </resources>

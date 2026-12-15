@@ -76,6 +76,7 @@ class GalleryActivity : BaseActivity(), LinkPreviewDialog.LoadPageCallback, Gall
     private var controlsShowing = true
     private var initialImageIndex = -1
     private var targetLanguageCode: String? = null
+    private var isFinishingWithPageResult = false
 
     private val downloadReceiver = MediaDownloadReceiver()
     private val downloadReceiverCallback = MediaDownloadReceiverCallback()
@@ -445,7 +446,17 @@ class GalleryActivity : BaseActivity(), LinkPreviewDialog.LoadPageCallback, Gall
     private fun finishWithPageResult(resultTitle: PageTitle, historyEntry: HistoryEntry = HistoryEntry(resultTitle, HistoryEntry.SOURCE_GALLERY)) {
         val intent = PageActivity.newIntentForCurrentTab(this@GalleryActivity, historyEntry, resultTitle, false)
         setResult(ACTIVITY_RESULT_PAGE_SELECTED, intent)
+        isFinishingWithPageResult = true
         finish()
+    }
+
+    override fun finish() {
+        val startPositionMillis = viewModel.handedOverVideoPositionMillis
+        if (startPositionMillis != null && !isFinishingWithPageResult) {
+            val positionMillis = (if (::galleryAdapter.isInitialized) currentItem?.videoPositionMillis else null) ?: startPositionMillis
+            setResult(RESULT_OK, Intent().putExtra(EXTRA_VIDEO_POSITION, positionMillis))
+        }
+        super.finish()
     }
 
     override fun onLinkPreviewLoadPage(title: PageTitle, entry: HistoryEntry, inNewTab: Boolean) {
@@ -657,6 +668,7 @@ class GalleryActivity : BaseActivity(), LinkPreviewDialog.LoadPageCallback, Gall
         const val ACTIVITY_RESULT_IMAGE_TAGS_ADDED = 3
         const val EXTRA_FILENAME = "filename"
         const val EXTRA_REVISION = "revision"
+        const val EXTRA_VIDEO_POSITION = "videoPosition"
 
         fun newIntent(context: Context, pageTitle: PageTitle?, filename: String, wiki: WikiSite, revision: Long? = null): Intent {
             return Intent(context, GalleryActivity::class.java)
@@ -664,6 +676,17 @@ class GalleryActivity : BaseActivity(), LinkPreviewDialog.LoadPageCallback, Gall
                 .putExtra(Constants.ARG_TITLE, pageTitle)
                 .putExtra(EXTRA_FILENAME, filename)
                 .putExtra(EXTRA_REVISION, revision)
+        }
+
+        /**
+         * Shows a single video, which starts playing right away from [positionMillis], taking over
+         * from wherever it was playing before. The result is RESULT_OK with the position
+         * where playback stopped in [EXTRA_VIDEO_POSITION], so the caller can carry on from there,
+         * or [ACTIVITY_RESULT_PAGE_SELECTED] if the user chose to go to an article.
+         */
+        fun newIntentForVideo(context: Context, filename: String, wiki: WikiSite, positionMillis: Long): Intent {
+            return newIntent(context, null, filename, wiki)
+                .putExtra(EXTRA_VIDEO_POSITION, positionMillis)
         }
 
         fun setTransitionInfo(hitInfo: JavaScriptActionHandler.ImageHitInfo) {
