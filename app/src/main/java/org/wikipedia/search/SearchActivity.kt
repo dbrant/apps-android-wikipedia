@@ -9,7 +9,7 @@ import org.wikipedia.Constants.InvokeSource
 import org.wikipedia.activity.SingleFragmentActivity
 import org.wikipedia.analytics.testkitchen.TestKitchenAdapter
 import org.wikipedia.extensions.instrument
-import org.wikipedia.search.semantic.SemanticSearchAbTest
+import org.wikipedia.search.interleave.InterleaveSearchAbTest
 import org.wikipedia.util.FeedbackUtil
 import org.wikipedia.util.log.L
 
@@ -36,10 +36,13 @@ class SearchActivity : SingleFragmentActivity<SearchFragment>() {
         }
         onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
 
-        _instrument = TestKitchenAdapter.client.getInstrument("apps-search")
-            .setDefaultActionSource("search")
-            .startFunnel("search")
-            .also { SemanticSearchAbTest().setExperimentIfEligible(it) }
+        val source = intent.getSerializableExtra(Constants.INTENT_EXTRA_INVOKE_SOURCE) as InvokeSource?
+        if (InterleaveSearchAbTest.isSupportedInvokeSource(source)) {
+            _instrument = TestKitchenAdapter.client.getInstrument("apps-search")
+                .setDefaultActionSource("search")
+                .startFunnel("search")
+                .also { InterleaveSearchAbTest().setExperimentIfEligible(it) }
+        }
     }
 
     public override fun createFragment(): SearchFragment {
