@@ -219,7 +219,6 @@ object JavaScriptActionHandler {
         return "pcs.c1.Highlight.clearHighlight()"
     }
 
-<<<<<<< HEAD
     // The functions below depend on annotations.js having been injected into the page.
 
     fun getAnnotationSelection(): String {
