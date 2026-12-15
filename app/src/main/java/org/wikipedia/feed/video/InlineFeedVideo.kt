@@ -231,11 +231,11 @@ fun InlineFeedVideo(
             player = player,
             fallbackDurationMillis = video.durationMillis,
             scrubFraction = scrubFraction,
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = SEEK_BAR_TOUCH_HEIGHT + 8.dp)
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 16.dp)
         )
 
         // Raised above the seek bar's touch area, so that they don't compete for the same touches.
-        Row(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = SEEK_BAR_TOUCH_HEIGHT)) {
+        Row(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 4.dp)) {
             OverlayIconButton(
                 iconRes = R.drawable.ic_baseline_fullscreen_24,
                 contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_fullscreen),
