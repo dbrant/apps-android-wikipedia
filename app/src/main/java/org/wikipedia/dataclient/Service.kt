@@ -179,6 +179,12 @@ interface Service {
         @Query("viextmetadatalanguage") lang: String
     ): MwQueryResponse
 
+    @GET(MW_API_PREFIX + "action=query&generator=categorymembers&gcmtype=file&gcmlimit=max&gcmprop=title")
+    suspend fun getCategoryFiles(
+        @Query("gcmtitle") title: String,
+        @Query("gcmcontinue") continueStr: String?
+    ): MwQueryResponse
+
     /** The Media of the day for the past several days, as an RSS document. */
     @GET(MW_API_PREFIX + "action=featuredfeed&feed=motd&feedformat=rss")
     suspend fun getMediaOfTheDayFeed(

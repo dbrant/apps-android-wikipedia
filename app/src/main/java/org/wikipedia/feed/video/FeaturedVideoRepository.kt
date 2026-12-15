@@ -8,7 +8,6 @@ import org.jsoup.parser.Parser
 import org.wikipedia.Constants
 import org.wikipedia.dataclient.ServiceFactory
 import org.wikipedia.dataclient.mwapi.MwQueryResponse
-import org.wikipedia.gallery.ImageLicense
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -71,21 +70,7 @@ object FeaturedVideoRepository {
         val pagesByTitle = videoInfo.query?.pages.orEmpty().associateBy { it.title }
         return items.mapNotNull { item ->
             val info = pagesByTitle[item.fileTitle.replace('_', ' ')]?.imageInfo() ?: return@mapNotNull null
-            // Only a transcode, since Commons rate-limits downloads of original files heavily.
-            val derivative = info.getBestDerivativeForSize(Constants.PREFERRED_GALLERY_IMAGE_SIZE) ?: return@mapNotNull null
-            item.date to FeedVideo(
-                fileTitle = item.fileTitle,
-                videoUrl = derivative.src,
-                thumbnailUrl = info.thumbUrl,
-                width = info.width,
-                height = info.height,
-                durationMillis = (info.duration * 1000).toLong(),
-                description = item.caption.ifEmpty { info.metadata?.imageDescription().orEmpty() },
-                artist = info.metadata?.artist().orEmpty(),
-                credit = info.metadata?.credit().orEmpty(),
-                // The readable name (e.g. "CC BY-SA 4.0") goes first, which is how the feed's API gives the Picture of the day's license.
-                license = info.metadata?.let { ImageLicense(it.licenseShortName(), it.license(), it.licenseUrl()) }
-            )
+            FeedVideo.fromVideoInfo(item.fileTitle, info, item.caption)?.let { item.date to it }
         }.toMap()
     }
 }

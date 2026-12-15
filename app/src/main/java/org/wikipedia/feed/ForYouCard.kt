@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,12 +37,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -65,11 +70,16 @@ enum class CardVariation {
     VARIATION_TEXT_ONLY
 }
 
+/**
+ * @param background Shown behind the card's text in place of the article's image, such as a video. It's
+ *   told the height of the panel laid over its bottom, which holds the article's title and description.
+ */
 @Composable
 fun ForYouCardContent(
     wikiSite: WikiSite,
     title: PageTitle,
     resolveSavedState: suspend (PageTitle) -> Boolean = { false },
+    background: (@Composable BoxScope.(bottomPanelHeight: Dp) -> Unit)? = null,
     variation: CardVariation = CardVariation.VARIATION_IMAGE_WITH_EXTRACT,
     backgroundColorIndex: Int = 0,
     module: ForYouModule? = null,
@@ -91,18 +101,21 @@ fun ForYouCardContent(
     // Resolved on demand when the overflow button is tapped, so we never query the whole feed up front.
     var isInReadingList by remember { mutableStateOf(false) }
     val showSpaceForPagerDots = (module?.cards?.size ?: 0) > 1
+    var bottomPanelHeightPx by remember { mutableIntStateOf(0) }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .clickable { onPageClick(title) }
     ) {
-        val shouldShowTextOnly = title.thumbUrl.isNullOrEmpty() || variation == CardVariation.VARIATION_TEXT_ONLY
+        val shouldShowTextOnly = background == null && (title.thumbUrl.isNullOrEmpty() || variation == CardVariation.VARIATION_TEXT_ONLY)
         if (shouldShowTextOnly) {
             val color = colorResource(noImageCardBackgroundColors[backgroundColorIndex % noImageCardBackgroundColors.size])
             Box(
                 modifier = Modifier.fillMaxSize().background(color)
             )
+        } else if (background != null) {
+            background(with(LocalDensity.current) { bottomPanelHeightPx.toDp() })
         } else {
             FadeInAsyncImage(
                 model = title.thumbUrl?.let { ImageService.getRequest(context,
@@ -264,6 +277,10 @@ fun ForYouCardContent(
                 )
                 Column(
                     modifier = Modifier.background(color = Color.Black.copy(alpha = 0.80f))
+                        .onSizeChanged { bottomPanelHeightPx = it.height }
+                        // A background that handles its own taps, such as a video, would otherwise take
+                        // the taps on this panel too, since the panel lies over it.
+                        .then(if (background != null) Modifier.clickable { onPageClick(title) } else Modifier)
                         .padding(bottom = if (showSpaceForPagerDots) 40.dp else 16.dp)
                 ) {
                     Row(

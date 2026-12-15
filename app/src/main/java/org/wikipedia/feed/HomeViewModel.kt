@@ -44,6 +44,7 @@ import org.wikipedia.dataclient.ServiceFactory
 import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.dataclient.page.PageSummary
 import org.wikipedia.events.NewRecommendedReadingListEvent
+import org.wikipedia.feed.creatorvideos.CreatorVideosRepository
 import org.wikipedia.feed.model.BasedOnInterestCard
 import org.wikipedia.feed.model.BecauseYouReadCard
 import org.wikipedia.feed.model.Card
@@ -185,6 +186,16 @@ sealed class ForYouModule {
     ) : ForYouModule() {
         override fun withCards(cards: List<ForYouCard>): ForYouModule = copy(cards = cards)
         override fun moduleKey(): String = ForYouModuleType.GAMES.name
+    }
+
+    @Serializable
+    data class CreatorVideos(
+        override val age: Int,
+        override val index: Int,
+        override val cards: List<ForYouCard>
+    ) : ForYouModule() {
+        override fun withCards(cards: List<ForYouCard>): ForYouModule = copy(cards = cards)
+        override fun moduleKey(): String = ForYouModuleType.CREATOR_VIDEOS.name
     }
 
     @Serializable
@@ -808,6 +819,23 @@ class HomeViewModel : ViewModel() {
                 RandomCard(random.getPageTitle(currentWikiSite))
             }
 
+            // --- Creator videos ---
+
+            val creatorVideoDeferred = async(Dispatchers.IO) {
+                if (!CreatorVideosRepository.isSupported(currentWikiSite)) {
+                    return@async null
+                }
+                // Without it, the rest of the day's modules can still be shown.
+                try {
+                    CreatorVideosRepository.getRandomVideo(currentWikiSite, hiddenCards)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    L.w(e)
+                    null
+                }
+            }
+
             // -- Read aloud lead section --
 
             val readAloudLeadSectionTest = ReadAloudLeadSectionABTest()
@@ -853,6 +881,10 @@ class HomeViewModel : ViewModel() {
 
             // Combine all the deferred results and add them to the modules list if they have content.
 
+            creatorVideoDeferred.await()?.let {
+                // The index for this module is always 0 because there is always a single instance of this module, per age.
+                modules.add(ForYouModule.CreatorVideos(age, 0, listOf(it)))
+            }
             readAloudDeferred.await().let {
                 if (it.isNotEmpty()) {
                     // The index for this module is always 0 because there is always a single instance of this module, per age.

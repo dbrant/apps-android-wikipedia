@@ -1,6 +1,7 @@
 package org.wikipedia.feed.video
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +48,7 @@ fun FeaturedVideoModule(
             videoKey = "motd-${card.age}",
             playbackState = playbackState,
             wikiSite = wikiSite,
+            modifier = Modifier.fillMaxWidth().aspectRatio(video.aspectRatio),
             contentDescription = video.description
         )
         Column(

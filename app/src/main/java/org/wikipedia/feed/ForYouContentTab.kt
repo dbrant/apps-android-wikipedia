@@ -57,6 +57,7 @@ import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.extensions.getString
 import org.wikipedia.feed.becauseyouread.BecauseYouReadModule
 import org.wikipedia.feed.continuereading.ContinueReadingModule
+import org.wikipedia.feed.creatorvideos.CreatorVideosModule
 import org.wikipedia.feed.discover.DiscoverArticlesModule
 import org.wikipedia.feed.discover.DiscoverEnablePromptModule
 import org.wikipedia.feed.interests.BasedOnInterestModule
@@ -68,6 +69,9 @@ import org.wikipedia.feed.places.PlacesOfInterestArticlesModule
 import org.wikipedia.feed.places.PlacesOfInterestLocationPromptModule
 import org.wikipedia.feed.random.RandomModule
 import org.wikipedia.feed.readaloud.ReadAloudLeadSectionModule
+import org.wikipedia.feed.video.FeedVideoPlaybackState
+import org.wikipedia.feed.video.feedVideoViewport
+import org.wikipedia.feed.video.rememberFeedVideoPlaybackState
 import org.wikipedia.feed.wikigames.GamesModule
 import org.wikipedia.page.PageTitle
 import org.wikipedia.theme.Theme
@@ -142,6 +146,7 @@ fun ForYouContentTab(
             val layoutDirection = if (L10nUtil.isLangRTL(wikiSite.languageCode)) LayoutDirection.Rtl else LayoutDirection.Ltr
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 val listState = rememberLazyListState()
+                val videoPlaybackState = rememberFeedVideoPlaybackState()
                 val modules = state.modules
 
                 LaunchedEffect(listState, modules.size) {
@@ -164,6 +169,7 @@ fun ForYouContentTab(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(WikipediaTheme.colors.backgroundColor)
+                            .feedVideoViewport(videoPlaybackState)
                     ) {
                         modules.forEachIndexed { index, module ->
                             forYouModuleItem(
@@ -172,6 +178,7 @@ fun ForYouContentTab(
                                 topInset = topInset,
                                 viewPortHeight = viewportHeight,
                                 wikiSite = wikiSite,
+                                videoPlaybackState = videoPlaybackState,
                                 resolveSavedState = resolveSavedState,
                                 onAction = onAction
                             )
@@ -223,6 +230,7 @@ fun ForYouContentTab(
                                 topInset = topInset,
                                 viewPortHeight = viewportHeight,
                                 wikiSite = wikiSite,
+                                videoPlaybackState = videoPlaybackState,
                                 resolveSavedState = resolveSavedState,
                                 onAction = onAction,
                                 onCardImpression = { _, _ -> }
@@ -241,12 +249,35 @@ private fun LazyListScope.forYouModuleItem(
     topInset: Int,
     viewPortHeight: Dp,
     wikiSite: WikiSite,
+    videoPlaybackState: FeedVideoPlaybackState,
     resolveSavedState: suspend (PageTitle) -> Boolean,
     onAction: (HomeAction) -> Unit,
     onCardImpression: (card: Card, index: Int) -> Unit = { card, index -> onAction(HomeAction.CardImpression(card, index)) }
 ) {
     val key = "${module.javaClass.simpleName}-${module.age}-$index"
     when (module) {
+        is ForYouModule.CreatorVideos -> {
+            item(key = key) {
+                CreatorVideosModule(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(viewPortHeight),
+                    wikiSite = wikiSite,
+                    module = module,
+                    playbackState = videoPlaybackState,
+                    // Unique to this item, since the feed repeats its first module at the end.
+                    videoKey = key,
+                    resolveSavedState = resolveSavedState,
+                    onPageClick = { card, entry -> onAction(HomeAction.PageClick(card, entry)) },
+                    onPageShareClick = { card, entry -> onAction(HomeAction.PageShareClick(card, entry)) },
+                    onPageBookmarkClick = { card, entry -> onAction(HomeAction.PageBookmarkClick(card, entry)) },
+                    onHideCardClick = { module, card -> onAction(HomeAction.HideForYouCard(module, card)) },
+                    onHideModuleClick = { onAction(HomeAction.HideModule(module.moduleKey())) },
+                    onCardInView = { onCardImpression(it, index) },
+                    onCustomizeClick = { onAction(HomeAction.CustomizeClick(it)) }
+                )
+            }
+        }
         is ForYouModule.BasedOnInterest -> {
             item(key = key) {
                 BasedOnInterestModule(

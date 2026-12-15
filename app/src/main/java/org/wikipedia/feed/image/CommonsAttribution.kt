@@ -46,7 +46,7 @@ fun CommonsAttribution(
             )
             HtmlText(
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
-                text = "$artist - $credit",
+                text = if (credit.isEmpty()) artist else "$artist - $credit",
                 color = color,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,

@@ -21,6 +21,10 @@ enum class ForYouModuleType(
     @param:StringRes val title: Int,
     @param:StringRes val subtitle: Int,
 ) {
+    CREATOR_VIDEOS(
+        title = R.string.home_feed_settings_creator_videos_title,
+        subtitle = R.string.home_feed_settings_creator_videos_subtitle
+    ),
     READ_ALOUD_LEAD_SECTION(
         title = R.string.home_feed_settings_read_aloud_lead_section_title,
         subtitle = R.string.home_feed_settings_read_aloud_lead_section_subtitle

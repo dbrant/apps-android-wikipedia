@@ -1,0 +1,393 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "normalized": [
+      {
+        "fromencoded": false,
+        "from": "File:Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png",
+        "to": "File:Latrinalia by Greg Nussbaum for the Wikimedia Foundation.png"
+      },
+      {
+        "fromencoded": false,
+        "from": "File:Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm",
+        "to": "File:Tube Bar Prank Calls by Zac Naoum and Punkey Doodles for the Wikimedia Foundation.webm"
+      },
+      {
+        "fromencoded": false,
+        "from": "File:Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm",
+        "to": "File:Emu War Effect by Zac Naoum and Punkey Doodles for the Wikimedia Foundation.webm"
+      }
+    ],
+    "pages": [
+      {
+        "pageid": 196568149,
+        "ns": 6,
+        "title": "File:Tube Bar Prank Calls by Zac Naoum and Punkey Doodles for the Wikimedia Foundation.webm",
+        "imagerepository": "local",
+        "videoinfo": [
+          {
+            "size": 42577398,
+            "width": 1080,
+            "height": 1920,
+            "duration": 59.6,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/960px-Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "thumbwidth": 1080,
+            "thumbheight": 1920,
+            "thumbattribs": [],
+            "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/196568149",
+            "extmetadata": {
+              "DateTime": {
+                "value": "2026-07-31 16:23:53",
+                "source": "mediawiki-metadata",
+                "hidden": ""
+              },
+              "ObjectName": {
+                "value": "Tube Bar Prank Calls by Zac Naoum and Punkey Doodles for the Wikimedia Foundation",
+                "source": "mediawiki-metadata"
+              },
+              "CommonsMetadataExtension": {
+                "value": 1.2,
+                "source": "extension",
+                "hidden": ""
+              },
+              "Categories": {
+                "value": "Images with extracted images|Wikimedia Foundation social media team videos used in the app Home feed",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "Assessments": {
+                "value": "",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "ImageDescription": {
+                "value": "Tube Bar Prank Calls are highlighted by Creator Zac Naoum and Punkey Doodles in a partnership with the Wikimedia Foundation. For more information on the topic, visit Wikipedia or download the Wikipedia app.",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2026-07-15",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "Commissioned by the Wikimedia Foundation in collaboration with the content creator and shared on Wikipedia's social media channels <a rel=\"nofollow\" class=\"external autonumber\" href=\"https://www.instagram.com/p/Da05iIeBetE/\">[1]</a>",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "Zac Naoum and Punkey Doodles for the Wikimedia Foundation",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY-SA 4.0",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Creative Commons Attribution-Share Alike 4.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "License": {
+                "value": "cc-by-sa-4.0",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "video/webm",
+            "derivatives": [
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/89/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.240p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "240p.vp9.webm",
+                "width": 136,
+                "height": 240,
+                "bandwidth": 175976
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/89/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.360p.mpeg4.mov",
+                "type": "video/quicktime; codecs=\"mp4v\"",
+                "transcodekey": "360p.mpeg4.mov",
+                "width": 202,
+                "height": 360,
+                "bandwidth": 1095504
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/89/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.480p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "480p.vp9.webm",
+                "width": 270,
+                "height": 480,
+                "bandwidth": 392584
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/89/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Tube_Bar_Prank_Calls_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.1080p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "1080p.vp9.webm",
+                "width": 608,
+                "height": 1080,
+                "bandwidth": 1362976
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pageid": 196579602,
+        "ns": 6,
+        "title": "File:Emu War Effect by Zac Naoum and Punkey Doodles for the Wikimedia Foundation.webm",
+        "imagerepository": "local",
+        "videoinfo": [
+          {
+            "size": 34375128,
+            "width": 1080,
+            "height": 1920,
+            "duration": 43.36,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/960px-Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "thumbwidth": 1080,
+            "thumbheight": 1920,
+            "thumbattribs": [],
+            "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/196579602",
+            "extmetadata": {
+              "DateTime": {
+                "value": "2026-07-31 21:00:32",
+                "source": "mediawiki-metadata",
+                "hidden": ""
+              },
+              "ObjectName": {
+                "value": "Emu War Effect by Zac Naoum and Punkey Doodles for the Wikimedia Foundation",
+                "source": "mediawiki-metadata"
+              },
+              "CommonsMetadataExtension": {
+                "value": 1.2,
+                "source": "extension",
+                "hidden": ""
+              },
+              "Categories": {
+                "value": "Emu War|Wikimedia Foundation social media team videos used in the app Home feed",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "Assessments": {
+                "value": "",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "ImageDescription": {
+                "value": "<a href=\"https://en.wikipedia.org/wiki/Emu_War\" class=\"extiw\" title=\"en:Emu War\">Emu War</a>",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2026-03-02",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "Commissioned by the Wikimedia Foundation in collaboration with the content creator and shared on Wikipedia's social media channels <a rel=\"nofollow\" class=\"external autonumber\" href=\"https://www.instagram.com/p/DVZP7v2ibN4/\">[1]</a>",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "Zac Naoum and Punkey Doodles for the Wikimedia Foundation",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY-SA 4.0",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Creative Commons Attribution-Share Alike 4.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "License": {
+                "value": "cc-by-sa-4.0",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "video/webm",
+            "derivatives": [
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/57/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.240p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "240p.vp9.webm",
+                "width": 136,
+                "height": 240,
+                "bandwidth": 181048
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/57/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.360p.mpeg4.mov",
+                "type": "video/quicktime; codecs=\"mp4v\"",
+                "transcodekey": "360p.mpeg4.mov",
+                "width": 202,
+                "height": 360,
+                "bandwidth": 752360
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/57/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.480p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "480p.vp9.webm",
+                "width": 270,
+                "height": 480,
+                "bandwidth": 361536
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/57/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm/Emu_War_Effect_by_Zac_Naoum_and_Punkey_Doodles_for_the_Wikimedia_Foundation.webm.1080p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "1080p.vp9.webm",
+                "width": 608,
+                "height": 1080,
+                "bandwidth": 1143656
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pageid": 202796238,
+        "ns": 6,
+        "title": "File:Latrinalia by Greg Nussbaum for the Wikimedia Foundation.png",
+        "imagerepository": "local",
+        "videoinfo": [
+          {
+            "size": 2804693,
+            "width": 2000,
+            "height": 2000,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png/1280px-Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "thumbwidth": 1280,
+            "thumbheight": 1280,
+            "responsiveUrls": {
+              "2": "https://upload.wikimedia.org/wikipedia/commons/7/77/Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+            },
+            "thumbattribs": {
+              "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png/1280px-Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+              "decoding": "async",
+              "loading": "lazy",
+              "width": 1280,
+              "height": 1280,
+              "srcset": "https://upload.wikimedia.org/wikipedia/commons/7/77/Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled 2x"
+            },
+            "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Latrinalia_by_Greg_Nussbaum_for_the_Wikimedia_Foundation.png",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/202796238",
+            "extmetadata": {
+              "DateTime": {
+                "value": "2026-11-04 14:00:13",
+                "source": "mediawiki-metadata",
+                "hidden": ""
+              },
+              "ObjectName": {
+                "value": "Latrinalia by Greg Nussbaum for the Wikimedia Foundation",
+                "source": "mediawiki-metadata"
+              },
+              "CommonsMetadataExtension": {
+                "value": 1.2,
+                "source": "extension",
+                "hidden": ""
+              },
+              "Categories": {
+                "value": "Wikimedia Foundation social media team videos used in the app Home feed",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "Assessments": {
+                "value": "",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "ImageDescription": {
+                "value": "Colorful art made by artist Greg Nussbaum as requested by the Wikimedia Foundation. It takes inspiration from the “Latrinalia” article on Wikipedia.",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2026-11-03",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "Commissioned by the Wikimedia Foundation in collaboration with the artist and shared on Wikipedia's social media channels <a rel=\"nofollow\" class=\"external autonumber\" href=\"https://www.instagram.com/p/DfTB2J1OpPn/\">[1]</a>.",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "Greg Nussbaum for the Wikimedia Foundation",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY-SA 4.0",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Creative Commons Attribution-Share Alike 4.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "License": {
+                "value": "cc-by-sa-4.0",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "image/png",
+            "derivatives": []
+          }
+        ]
+      }
+    ]
+  }
+}
