@@ -267,14 +267,7 @@ private fun LazyListScope.forYouModuleItem(
                     playbackState = videoPlaybackState,
                     // Unique to this item, since the feed repeats its first module at the end.
                     videoKey = key,
-                    resolveSavedState = resolveSavedState,
-                    onPageClick = { card, entry -> onAction(HomeAction.PageClick(card, entry)) },
-                    onPageShareClick = { card, entry -> onAction(HomeAction.PageShareClick(card, entry)) },
-                    onPageBookmarkClick = { card, entry -> onAction(HomeAction.PageBookmarkClick(card, entry)) },
-                    onHideCardClick = { module, card -> onAction(HomeAction.HideForYouCard(module, card)) },
-                    onHideModuleClick = { onAction(HomeAction.HideModule(module.moduleKey())) },
-                    onCardInView = { onCardImpression(it, index) },
-                    onCustomizeClick = { onAction(HomeAction.CustomizeClick(it)) }
+                    onCardInView = { onCardImpression(it, index) }
                 )
             }
         }

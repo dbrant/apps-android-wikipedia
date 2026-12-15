@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,8 +103,6 @@ private val SEEK_BAR_TOUCH_HEIGHT = 20.dp
  *   within the feed even if the same video appears in it more than once.
  * @param modifier Sizes the video, such as to its own [FeedVideo.aspectRatio], or to fill a whole
  *   module, in which case [contentScale] can crop the video to fill it.
- * @param controlsPadding Keeps the controls along the bottom of the video clear of whatever the
- *   feed lays over that part of it.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -116,7 +113,6 @@ fun InlineFeedVideo(
     wikiSite: WikiSite,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
-    controlsPadding: PaddingValues = PaddingValues(),
     contentDescription: String? = null
 ) {
     val context = LocalContext.current
@@ -232,42 +228,40 @@ fun InlineFeedVideo(
             }
         }
 
-        Box(modifier = Modifier.matchParentSize().padding(controlsPadding)) {
-            TimeRemainingBadge(
-                player = player,
-                fallbackDurationMillis = video.durationMillis,
-                scrubFraction = scrubFraction,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 16.dp)
+        TimeRemainingBadge(
+            player = player,
+            fallbackDurationMillis = video.durationMillis,
+            scrubFraction = scrubFraction,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 16.dp)
+        )
+
+        // Raised above the seek bar's touch area, so that they don't compete for the same touches.
+        Row(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 4.dp)) {
+            OverlayIconButton(
+                iconRes = R.drawable.ic_baseline_fullscreen_24,
+                contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_fullscreen),
+                onClick = {
+                    val positionMillis = playbackState.positionOf(videoKey)
+                    player?.pause()
+                    fullscreenLauncher.launch(GalleryActivity.newIntentForVideo(context, video.fileTitle, wikiSite, positionMillis))
+                }
             )
+            OverlayIconButton(
+                iconRes = if (playbackState.isMuted) R.drawable.volume_off_24dp else R.drawable.volume_up_24dp,
+                contentDescription = context.getString(wikiSite.languageCode,
+                    if (playbackState.isMuted) R.string.feed_video_unmute else R.string.feed_video_mute),
+                onClick = { playbackState.toggleMute() }
+            )
+        }
 
-            // Raised above the seek bar's touch area, so that they don't compete for the same touches.
-            Row(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 4.dp)) {
-                OverlayIconButton(
-                    iconRes = R.drawable.ic_baseline_fullscreen_24,
-                    contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_fullscreen),
-                    onClick = {
-                        val positionMillis = playbackState.positionOf(videoKey)
-                        player?.pause()
-                        fullscreenLauncher.launch(GalleryActivity.newIntentForVideo(context, video.fileTitle, wikiSite, positionMillis))
-                    }
-                )
-                OverlayIconButton(
-                    iconRes = if (playbackState.isMuted) R.drawable.volume_off_24dp else R.drawable.volume_up_24dp,
-                    contentDescription = context.getString(wikiSite.languageCode,
-                        if (playbackState.isMuted) R.string.feed_video_unmute else R.string.feed_video_mute),
-                    onClick = { playbackState.toggleMute() }
-                )
-            }
-
-            if (player != null && !playerStatus.hasError) {
-                PlaybackSeekBar(
-                    player = player,
-                    scrubFraction = scrubFraction,
-                    onScrubFractionChange = { scrubFraction = it },
-                    contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_seek),
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
-            }
+        if (player != null && !playerStatus.hasError) {
+            PlaybackSeekBar(
+                player = player,
+                scrubFraction = scrubFraction,
+                onScrubFractionChange = { scrubFraction = it },
+                contentDescription = context.getString(wikiSite.languageCode, R.string.feed_video_seek),
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }
