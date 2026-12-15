@@ -1,8 +1,10 @@
 package org.wikipedia.dataclient
 
+import okhttp3.ResponseBody
 import org.wikimedia.testkitchen.config.Experiment
 import org.wikimedia.testkitchen.config.Instrument
 import org.wikimedia.testkitchen.config.StreamConfigCollection
+import org.wikipedia.Constants
 import org.wikipedia.captcha.Captcha
 import org.wikipedia.dataclient.discussiontools.DiscussionToolsEditResponse
 import org.wikipedia.dataclient.discussiontools.DiscussionToolsInfoResponse
@@ -170,6 +172,18 @@ interface Service {
         @Query("titles") titles: String,
         @Query("viextmetadatalanguage") lang: String
     ): MwQueryResponse
+
+    @GET(MW_API_PREFIX + "action=query&prop=videoinfo&viprop=url|mime|size|extmetadata|derivatives&viurlwidth=" + Constants.PREFERRED_GALLERY_IMAGE_SIZE)
+    suspend fun getVideoInfoWithSize(
+        @Query("titles") titles: String,
+        @Query("viextmetadatalanguage") lang: String
+    ): MwQueryResponse
+
+    /** The Media of the day for the past several days, as an RSS document. */
+    @GET(MW_API_PREFIX + "action=featuredfeed&feed=motd&feedformat=rss")
+    suspend fun getMediaOfTheDayFeed(
+        @Query("language") lang: String
+    ): ResponseBody
 
     @GET(MW_API_PREFIX + "action=query&prop=imageinfo|entityterms&iiprop=timestamp|user|url|mime|extmetadata&iiurlwidth=" + PREFERRED_THUMB_SIZE)
     suspend fun getImageInfoWithEntityTerms(

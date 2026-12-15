@@ -7,6 +7,7 @@ import androidx.compose.ui.util.fastJoinToString
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -526,6 +527,17 @@ class HomeViewModel : ViewModel() {
 
             val age = nextCommunityAge
             val date = LocalDate.now().minusDays(nextCommunityAge.toLong())
+            val mediaOfTheDay = async {
+                // Without it, the rest of the day's content can still be shown.
+                try {
+                    FeaturedVideoRepository.getMediaOfTheDay(date, wikiSite.value.languageCode)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    L.w(e)
+                    null
+                }
+            }
             val content = ServiceFactory.getRest(wikiSite.value)
                 .getFeedFeatured(date.year.toString(), "%02d".format(Locale.ROOT, date.monthValue), "%02d".format(Locale.ROOT, date.dayOfMonth), wikiSite.value.languageCode)
 
@@ -549,7 +561,7 @@ class HomeViewModel : ViewModel() {
                 content.potd?.let {
                     add(FeaturedImageCard(it, age, wikiSite.value))
                 }
-                FeaturedVideoRepository.getMediaOfTheDay(date)?.let {
+                mediaOfTheDay.await()?.let {
                     add(FeaturedVideoCard(it, age, wikiSite.value))
                 }
             }.toMutableList()

@@ -54,6 +54,9 @@ class ImageInfo {
     val width = 0
     val height = 0
 
+    // In seconds, for video and audio files.
+    val duration = 0.0
+
     fun getBestDerivativeForSize(widthDp: Int): Derivative? {
         var derivative: Derivative? = null
         derivatives.forEach {
